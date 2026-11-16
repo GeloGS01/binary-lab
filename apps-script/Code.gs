@@ -9,7 +9,7 @@
  * "Hide" column to remove that row from the board, or just delete the row.
  */
 var BOARDS = ["4-guide", "4-noguide", "8-guide", "8-noguide",   // Binary Lab: bits + place-value guide on/off
-              "ict7-showdown"];                                  // ICT 7 Logic Showdown (logic-escape/showdown)
+              "ict7-showdown", "ict7-bomb"];                     // ICT 7 Logic Showdown + Bomb Squad (logic-escape)
 var CLASSES = ["8A", "8B", "7A", "7B", "7C"];                                      // keep in step with CLASSES in index.html
 var MAX_SCORE = 200;                                             // anything higher in 60 s is not believable
 var TOP_N = 10;
@@ -43,7 +43,7 @@ function top_(board) {
   });
   return Object.keys(best).map(function (k) { return best[k]; })
     .sort(function (a, b) { return b.score - a.score || a.t - b.t; })
-    .slice(0, board === "ict7-showdown" ? 500 : TOP_N)   // Logic Showdown lists every player
+    .slice(0, board.indexOf("ict7-") === 0 ? 500 : TOP_N)   // ICT 7 boards list every player
     .map(function (e) { return { name: e.name, cls: e.cls, score: e.score }; });
 }
 
