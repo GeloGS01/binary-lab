@@ -126,7 +126,7 @@ var QUESTIONS = [{"id": "a01", "q": "Inside a computer, all data is stored as…
     if (!b) return "";
     var bits = b.show ? b.show.split("") : new Array(b.scratch + 1).join("0").split("");
     return bits.map(function (x, i) { var pv = Math.pow(2, bits.length - 1 - i), on = x === "1";
-      return '<div class="bit">' + (b.show ? '<span class="pv">' + pv + "</span>" : "") + (b.show ? '<div class="bulb' + (on ? " on" : "") + '">' + x + "</div>" : '<button class="bulb" aria-label="bulb ' + pv + '">0</button>') + "</div>"; }).join("") +
+      return '<div class="bit">' + (b.show ? '<div class="bulb' + (on ? " on" : "") + '">' + x + "</div>" : '<button class="bulb" aria-label="bulb ' + pv + '">0</button>') + "</div>"; }).join("") +
       (b.scratch ? '<div class="bhint">Scratch paper: click the bulbs to try it out.</div>' : "");
   }
   var busy = false;
