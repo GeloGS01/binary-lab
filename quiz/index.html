@@ -49,7 +49,7 @@
     <p>50 questions from Lessons 1 to 5. Everyone gets the questions in a different order. Click an answer to go to the next question. You cannot go back, so read carefully! You need 70% to pass; below that you can try again (3 attempts, best one counts).</p>
     <select id="cls" aria-label="Grade level"><option value="">Grade level</option><option>8A</option><option>8B</option></select>
     <input id="nick" maxlength="20" placeholder="Nickname" autocomplete="off" aria-label="Nickname">
-    <input id="no" maxlength="2" inputmode="numeric" placeholder="Class number (01-35)" autocomplete="off" aria-label="Class number">
+    <input id="no" maxlength="2" inputmode="numeric" placeholder="Class number (e.g. 07)" autocomplete="off" aria-label="Class number">
     <div class="msg" id="startMsg"></div>
     <button class="go" id="startBtn">Start</button>
   </section>
@@ -85,8 +85,8 @@ var QUESTIONS = [{"id": "a01", "q": "Inside a computer, all data is stored as…
 
   function start() {
     var nick = $("nick").value.trim(), cls = $("cls").value, no = $("no").value.trim(), n = +no;
-    if (/^\d{1,2}$/.test(no) && n >= 1 && n <= 35) no = (n < 10 ? "0" : "") + n; else no = "";
-    if (!cls || !nick || !no) { $("startMsg").textContent = "Choose your grade level, type your nickname and your class number (01 to 35)."; return; }
+    no = /^\d{1,3}$/.test(no) && n >= 1 ? (n < 10 ? "0" : "") + n : "";   // 7 -> 07
+    if (!cls || !nick || !no) { $("startMsg").textContent = "Choose your grade level, type your nickname and your class number."; return; }
     var key = sk(nick, cls, no), old = null;
     try { old = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
     if (old) { S = old; }   // same student on the same laptop: continue (refreshing never reshuffles)
