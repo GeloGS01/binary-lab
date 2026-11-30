@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS 8 Quiz · Lessons 1 to 5</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: radial-gradient(ellipse at top, #6b0f3d 0%, #3d0a24 70%); color: #fff; font: 20px/1.35 "Segoe UI", -apple-system, Calibri, Arial, sans-serif; display: flex; flex-direction: column; min-height: 100vh; user-select: none; }
+  .top { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: rgba(0,0,0,.18); }
+  .logo { font: 900 22px Arial, sans-serif; letter-spacing: .5px; }
+  .logo span { color: #f9a8d4; }
+  .pill { background: rgba(255,255,255,.14); border-radius: 10px; padding: 6px 14px; font-weight: 700; font-size: 17px; }
+  .credit { margin-left: auto; font-size: 14px; color: #f9d0e4; }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 16px 18px 8px; max-width: 1500px; width: 100%; margin: 0 auto; }
+  .count { align-self: center; background: #1f0613; border: 1px solid rgba(255,255,255,.12); color: #fde047; border-radius: 999px; padding: 6px 18px; font-size: 22px; font-weight: 700; margin-bottom: -14px; z-index: 1; position: relative; }
+  .qcard { background: rgba(20,4,12,.75); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 34px 28px 28px; text-align: center; font-size: 30px; min-height: 120px; display: flex; align-items: center; justify-content: center; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 7vh; }
+  .tile { border: 0; border-radius: 14px; min-height: 30vh; color: #fff; font: 600 28px "Segoe UI", Calibri, Arial, sans-serif; padding: 18px; cursor: pointer; text-shadow: 0 1px 2px rgba(0,0,0,.35); box-shadow: inset 0 3px 0 rgba(255,255,255,.25), 0 6px 0 rgba(0,0,0,.25); transition: transform .08s; }
+  .tile:hover { transform: translateY(-3px); }
+  .tile:active, .tile.picked { transform: translateY(2px); outline: 5px solid #fff; }
+  .t0 { background: linear-gradient(#c2c000, #6b6b00); } .t1 { background: linear-gradient(#c084fc, #6d28d9); }
+  .t2 { background: linear-gradient(#fb923c, #e0520c); } .t3 { background: linear-gradient(#2dd4bf, #0f766e); }
+  .foot { display: flex; align-items: center; gap: 10px; padding: 10px 18px 16px; font-size: 19px; }
+  .bar { flex: 1; height: 8px; background: rgba(255,255,255,.12); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #fde047; width: 0; transition: width .2s; }
+  .panel { background: rgba(20,4,12,.8); border-radius: 18px; padding: 28px; max-width: 640px; margin: 0 auto; text-align: center; }
+  .panel h1 { margin: 0 0 8px; font-size: 34px; }
+  .panel p { color: #fbd5e5; }
+  input, select { font: 22px "Segoe UI", Arial; padding: 10px 14px; border-radius: 10px; border: 0; width: 100%; margin: 6px 0; }
+  .go { background: #fde047; color: #3d0a24; border: 0; border-radius: 12px; font: 800 24px Arial; padding: 14px 34px; cursor: pointer; margin-top: 14px; }
+  .go:disabled { opacity: .5; cursor: default; }
+  .msg { color: #fecaca; font-weight: 700; min-height: 26px; }
+  #quizView { display: flex; flex-direction: column; }
+  .hidden { display: none !important; }
+  @media (max-width: 900px) { .tiles { grid-template-columns: 1fr 1fr; } .tile { min-height: 18vh; font-size: 22px; } .qcard { font-size: 24px; } }
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">CS<span>8</span> Quiz</div><div class="pill">Lessons 1 to 5</div><div class="credit">Designed by Mr. Angelo de Villa</div></div>
+<main>
+  <section id="startView" class="panel">
+    <h1>CS 8 Quiz</h1>
+    <p>50 questions from Lessons 1 to 5. Everyone gets the questions in a different order. Click an answer to go to the next question. You cannot go back, so read carefully! You need 70% to pass; below that you can try again (3 attempts, best one counts).</p>
+    <select id="cls" aria-label="Grade level"><option value="">Grade level</option><option>8A</option><option>8B</option></select>
+    <input id="nick" maxlength="20" placeholder="Nickname" autocomplete="off" aria-label="Nickname">
+    <input id="no" maxlength="2" inputmode="numeric" placeholder="Class number (01-35)" autocomplete="off" aria-label="Class number">
+    <div class="msg" id="startMsg"></div>
+    <button class="go" id="startBtn">Start</button>
+  </section>
+  <section id="quizView" class="hidden">
+    <div class="count" id="count">1 / 50</div>
+    <div class="qcard" id="qtext"></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+  <section id="endView" class="panel hidden">
+    <h1 id="endTitle">All done!</h1>
+    <p id="endText"></p>
+    <button class="go" id="sendBtn">Send my answers</button>
+    <button class="go hidden" id="retryBtn">🔁 Try again</button>
+    <div class="msg" id="sendMsg" style="color:#fde047"></div>
+  </section>
+</main>
+<div class="foot hidden" id="foot"><span id="who"></span><div class="bar"><i id="barFill"></i></div></div>
+<script>
+var QUESTIONS = [{"id": "a01", "q": "Inside a computer, all data is stored as…", "c": ["0s and 1s", "letters A to Z", "the numbers 0 to 9", "tiny pictures"]}, {"id": "a02", "q": "What is ONE binary digit called?", "c": ["a bit", "a byte", "a nibble", "a pixel"]}, {"id": "a03", "q": "Why do computers use binary?", "c": ["Binary numbers are shorter than decimal", "Computers cannot count past 2", "Electricity has two easy states: ON and OFF", "It was invented by Google"]}, {"id": "a04", "q": "In binary, 1 usually means…", "c": ["empty", "error", "OFF", "ON"]}, {"id": "a05", "q": "A photo on your phone is stored as…", "c": ["a real tiny painting", "binary numbers for every pixel", "decimal numbers only", "sound waves"]}, {"id": "a06", "q": "Which of these is NOT stored as 0s and 1s on a computer?", "c": ["Music", "None: they are all stored as 0s and 1s", "Text messages", "Videos"]}, {"id": "a07", "q": "The tiny coloured dots that make up a screen image are called…", "c": ["bits", "bytes", "nibbles", "pixels"]}, {"id": "a08", "q": "How many different values can ONE bit have?", "c": ["1", "10", "2", "8"]}, {"id": "a09", "q": "A light switch is a good model of a bit because it…", "c": ["can be any brightness", "has only two states", "has ten positions", "uses no electricity"]}, {"id": "a10", "q": "Which word means changing information into 0s and 1s?", "c": ["deleting", "digitising (encoding)", "printing", "zooming"]}, {"id": "b01", "q": "The part of the computer that runs instructions is the…", "c": ["CPU", "keyboard", "monitor", "mouse"]}, {"id": "b02", "q": "The only language a CPU understands directly is…", "c": ["English", "machine code (binary)", "Python", "Scratch"]}, {"id": "b03", "q": "10110000 01100001 is an example of…", "c": ["a decimal number", "a Python program", "a web address", "machine code"]}, {"id": "b04", "q": "Which language is CLOSEST to machine code?", "c": ["Assembly language", "English", "Python", "Scratch"]}, {"id": "b05", "q": "Why don't most programmers write machine code?", "c": ["Computers cannot run it", "It is illegal", "It is long and very hard for humans to read", "It only works on phones"]}, {"id": "b06", "q": "A program that turns Python into machine code (or runs it for the CPU) is a…", "c": ["monitor", "printer", "router", "translator (compiler / interpreter)"]}, {"id": "b07", "q": "On the language ladder, which is the HIGHEST level (easiest for people)?", "c": ["Assembly language", "Binary", "Machine code", "Python"]}, {"id": "b08", "q": "Robot code: 00 = forward, 01 = left, 10 = right, 11 = pick up. What does 11 do?", "c": ["forward", "left", "pick up", "right"]}, {"id": "b09", "q": "Robot code: 00 = forward, 01 = left, 10 = right, 11 = pick up. Which code turns RIGHT?", "c": ["00", "01", "10", "11"]}, {"id": "b10", "q": "Robot code: 00 = forward, 01 = left, 10 = right, 11 = pick up. What does 00 00 01 do?", "c": ["forward, forward, turn left", "forward, turn right", "left, left, forward", "pick up twice"]}, {"id": "c01", "q": "Decimal is base…", "c": ["10", "16", "2", "8"]}, {"id": "c02", "q": "Binary is base…", "c": ["1", "10", "2", "8"]}, {"id": "c03", "q": "Which digits does binary use?", "c": ["0 and 1", "0 to 7", "0 to 9", "1 and 2"]}, {"id": "c04", "q": "In the decimal number 352, the 5 is worth…", "c": ["352", "5", "50", "500"]}, {"id": "c05", "q": "Binary place values from the right are…", "c": ["1, 10, 100, 1000…", "1, 2, 4, 8, 16…", "1, 3, 5, 7, 9…", "2, 4, 6, 8, 10…"]}, {"id": "c06", "q": "Each binary place value is ___ the one on its right.", "c": ["double", "half", "ten times", "the same as"]}, {"id": "c07", "q": "What is binary 1010 in decimal?", "c": ["10", "1010", "12", "5"]}, {"id": "c08", "q": "What is binary 0111 in decimal?", "c": ["111", "6", "7", "8"]}, {"id": "c09", "q": "What is binary 1111 in decimal?", "c": ["1111", "15", "16", "4"]}, {"id": "c10", "q": "On the Mac Calculator, which view shows binary?", "c": ["Basic (⌘ 1)", "Converter", "Programmer (⌘ 3)", "Scientific (⌘ 2)"]}, {"id": "d01", "q": "What is decimal 13 in binary?", "c": ["1001", "1011", "1101", "1110"]}, {"id": "d02", "q": "What is decimal 6 in 4-bit binary?", "c": ["0011", "0101", "0110", "1100"]}, {"id": "d03", "q": "What is decimal 10 in 4-bit binary?", "c": ["0101", "1001", "1010", "1100"]}, {"id": "d04", "q": "What is decimal 25 in binary?", "c": ["10011", "10101", "11001", "11010"]}, {"id": "d05", "q": "What is decimal 45 in 8-bit binary?", "c": ["00101011", "00101101", "00110101", "01001101"]}, {"id": "d06", "q": "What is decimal 100 in binary?", "c": ["1001100", "1010100", "1100010", "1100100"]}, {"id": "d07", "q": "Divide-by-2 method: in which order do you read the remainders?", "c": ["Any order", "Biggest first", "From the bottom up", "From the top down"]}, {"id": "d08", "q": "'Does it fit?' method for 13: which place values are used?", "c": ["4 + 2 + 1", "8 + 2 + 1", "8 + 4 + 1", "8 + 4 + 2"]}, {"id": "d09", "q": "An even decimal number always ends in which binary digit?", "c": ["0", "1", "2", "it depends"]}, {"id": "d10", "q": "What is decimal 16 in binary?", "c": ["10000", "10001", "11000", "1111"]}, {"id": "e01", "q": "How many bits are in one byte?", "c": ["10", "16", "4", "8"]}, {"id": "e02", "q": "How many bits are in one nibble?", "c": ["16", "2", "4", "8"]}, {"id": "e03", "q": "What is the biggest number one byte (8 bits) can hold?", "c": ["128", "255", "256", "8"]}, {"id": "e04", "q": "How many different values can 4 bits make?", "c": ["15", "16", "4", "8"]}, {"id": "e05", "q": "1 kilobyte (KB) in this class is…", "c": ["1,000 bits", "1,024 bytes", "100 bytes", "8 bytes"]}, {"id": "e06", "q": "Which is the BIGGEST?", "c": ["1 GB", "1 KB", "1 MB", "1 TB"]}, {"id": "e07", "q": "How many bits are in 3 bytes?", "c": ["11", "16", "24", "38"]}, {"id": "e08", "q": "How many KB are in 2 MB?", "c": ["1,024", "2,000", "2,048", "512"]}, {"id": "e09", "q": "How many 4 MB songs fit in 1 GB?", "c": ["1,024", "250", "256", "4,096"]}, {"id": "e10", "q": "About how big is a phone photo?", "c": ["3 bytes", "3 GB", "3 KB", "3 MB"]}];
+
+(function () {
+  // No answer key in this page: answers are sent as text and marked on the server.
+  var QUIZ_URL = "https://script.google.com/macros/s/AKfycbyFPiwWqQCnq5oq5JqtbXZ0B23Hx83TRzktmnZ8qN-PIkrJyvDGsQpN2w_zFUGibDDW/exec";   // private Apps Script (resources/quizzes/cs8_sem2_l01-l05_Code.gs) marks answers and returns only the score
+  var KEY = "cs8quiz.l01-l05.v1", PEND = KEY + ".pending";
+  var $ = function (id) { return document.getElementById(id); };
+  var S = null;
+  function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+  function shuffle(a, r) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function sk(nick, cls, no) { return KEY + ":" + cls + ":" + no + ":" + nick.toLowerCase(); }
+  function save() { try { localStorage.setItem(S.key, JSON.stringify(S)); } catch (e) {} }
+  function view(v) { ["startView", "quizView", "endView"].forEach(function (x) { $(x).classList.toggle("hidden", x !== v); }); $("foot").classList.toggle("hidden", v !== "quizView"); }
+  function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+
+  function start() {
+    var nick = $("nick").value.trim(), cls = $("cls").value, no = $("no").value.trim(), n = +no;
+    if (/^\d{1,2}$/.test(no) && n >= 1 && n <= 35) no = (n < 10 ? "0" : "") + n; else no = "";
+    if (!cls || !nick || !no) { $("startMsg").textContent = "Choose your grade level, type your nickname and your class number (01 to 35)."; return; }
+    var key = sk(nick, cls, no), old = null;
+    try { old = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) {}
+    if (old) { S = old; }   // same student on the same laptop: continue (refreshing never reshuffles)
+    else {
+      S = newAttempt({ key: key, nick: nick, cls: cls, no: no }); save();
+    }
+    $("who").textContent = S.nick + " · " + S.cls + " · No. " + S.no;
+    if (S.i >= QUESTIONS.length) return finish();
+    view("quizView"); show();
+  }
+  function show() {
+    var q = QUESTIONS[S.order[S.i]];
+    $("count").textContent = (S.i + 1) + " / " + QUESTIONS.length;
+    $("qtext").textContent = q.q;
+    $("barFill").style.width = (100 * S.i / QUESTIONS.length) + "%";
+    $("tiles").innerHTML = S.choiceOrder[q.id].map(function (k, t) { return '<button class="tile t' + t + '" data-k="' + k + '">' + esc(q.c[k]) + "</button>"; }).join("");
+    $("tiles").querySelectorAll(".tile").forEach(function (b) { b.onclick = function () { pick(q, +b.getAttribute("data-k"), b); }; });
+  }
+  var busy = false;
+  function pick(q, k, b) {
+    if (busy) return; busy = true; b.classList.add("picked");
+    S.answers[q.id] = q.c[k]; S.i++; save();
+    setTimeout(function () { busy = false; if (S.i < QUESTIONS.length) show(); else finish(); }, 250);
+  }
+  function finish() {
+    view("endView"); $("retryBtn").classList.add("hidden");
+    $("endTitle").textContent = "All done!";
+    $("endText").textContent = "You answered " + Object.keys(S.answers).length + " of " + QUESTIONS.length + " questions.";
+    if (S.result) resultUI(S.result); else send();
+  }
+  function pendGet() { try { return JSON.parse(localStorage.getItem(PEND) || "[]"); } catch (e) { return []; } }
+  function pendSet(a) { try { localStorage.setItem(PEND, JSON.stringify(a)); } catch (e) {} }
+  function send() {
+    $("sendBtn").classList.remove("hidden"); $("sendBtn").disabled = true; $("sendMsg").textContent = "Checking your answers…";
+    var q = pendGet().filter(function (k) { return k !== S.key; }); q.push(S.key); pendSet(q);   // queued until the server answers
+    post(S, function (res) {
+      $("sendBtn").disabled = false;
+      if (res) resultUI(res); else $("sendMsg").textContent = "Could not reach the quiz server (no internet?). Your answers are saved on this laptop. Click the button again, or tell your teacher.";
+    });
+  }
+  function post(s, done) {
+    fetch(QUIZ_URL, { method: "POST", body: JSON.stringify({ cls: s.cls, no: s.no, nick: s.nick, attemptId: s.attempt, answers: s.answers, mins: Math.round((Date.now() - s.start) / 60000) }) })
+      .then(function (r) { return r.json(); }).then(function (res) {
+        s.result = res; try { localStorage.setItem(s.key, JSON.stringify(s)); } catch (e) {}
+        pendSet(pendGet().filter(function (k) { return k !== s.key; })); done(res);
+      }).catch(function () { done(null); });
+  }
+  function resultUI(r) {
+    $("sendBtn").classList.add("hidden");
+    if (!r.ok) { $("endTitle").textContent = "Answers not accepted"; $("sendMsg").textContent = (r.error || "Please tell your teacher.") + (r.max ? " Best score: " + r.score + " / " + r.max : ""); return; }
+    var pct = Math.round(100 * r.score / r.max);
+    $("endTitle").textContent = (pct >= 70 ? "🎉 " : "") + "Score: " + r.score + " / " + r.max + " (" + pct + "%)";
+    $("endText").textContent = "Attempt " + r.attempt + ". " + (pct >= 70 ? "Well done! Your score is saved." : r.canRetry ? "Below 70%. Review your notes, then try again: you get new question orders. Your BEST attempt counts." : "Your best attempt counts. Talk to your teacher about what to review.");
+    $("sendMsg").textContent = "";
+    $("retryBtn").classList.toggle("hidden", !r.canRetry);
+  }
+  function newAttempt(s) {
+    var seed = (Math.random() * 4294967296) >>> 0, r = rng(seed);
+    s.seed = seed; s.order = shuffle(QUESTIONS.map(function (q, i) { return i; }), r); s.choiceOrder = {};
+    QUESTIONS.forEach(function (q) { s.choiceOrder[q.id] = shuffle([0, 1, 2, 3], r); });
+    s.i = 0; s.answers = {}; s.start = Date.now(); s.result = null; s.attempt = seed.toString(36);
+    return s;
+  }
+  function flushPending() {   // retry anything that failed earlier on this laptop
+    pendGet().forEach(function (k) { var s = null; try { s = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) {} if (s && !s.result && s.i >= QUESTIONS.length) post(s, function () {}); });
+  }
+  $("retryBtn").onclick = function () { newAttempt(S); save(); view("quizView"); show(); };
+  $("startBtn").onclick = start;
+  $("sendBtn").onclick = send;
+  ["nick", "no"].forEach(function (id) { $(id).addEventListener("keydown", function (e) { if (e.key === "Enter") start(); }); });
+  document.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  flushPending();
+  window.__Q = { S: function () { return S; } };
+})();
+</script>
+</body>
+</html>
